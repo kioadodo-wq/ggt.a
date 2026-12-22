@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; frame-src https://*.firebaseapp.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src blob:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://cdn.jsdelivr.net; frame-src https://*.firebaseapp.com; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>كوزمتك امير</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Reem+Kufi:wght@500;700&family=Lalezar&display=swap" rel="stylesheet">
 <style>
@@ -169,6 +169,24 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--p);box-s
 .labbar{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px;padding:8px;border-radius:99px;z-index:4;width:max-content;max-width:calc(100% - 20px)}
 .tw{animation:tw 1.6s ease-in-out infinite alternate}@keyframes tw{from{opacity:.15}to{opacity:1}}
 @media(max-width:560px){.labstage{grid-template-columns:1fr}.hint{display:none}}
+
+.labgrid{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;max-width:1100px;margin:0 auto;align-items:start}
+.labmain{min-width:0}
+.modes{display:flex;gap:8px;margin:4px 0 12px;flex-wrap:wrap;justify-content:center}
+.stagebox{position:relative;max-width:520px;margin:0 auto}
+.pstage{position:relative;border-radius:28px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.4);border:2px solid var(--ln);background:#000}
+#pc{display:block;width:100%;height:auto;max-height:78vh;object-fit:contain;margin:0 auto}
+.stat{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:rgba(10,4,24,.74);text-align:center;padding:22px}
+.spin{width:34px;height:34px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:var(--p);animation:rot2 .8s linear infinite}@keyframes rot2{to{transform:rotate(360deg)}}
+.actrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.empty2{display:grid;gap:12px;justify-items:center;text-align:center;padding:40px 18px;background:var(--gl);border:1px dashed var(--ln);border-radius:28px}
+.fths{display:flex;gap:8px;overflow:auto;padding:4px 2px;justify-content:center;flex-wrap:wrap}
+.fth{width:62px;height:78px;border-radius:14px;overflow:hidden;border:2px solid var(--ln);padding:0;flex:none;background:#000}.fth.on{border-color:var(--p);box-shadow:0 0 0 2px var(--p)}.fth img{width:100%;height:100%;object-fit:cover;display:block}
+.labrail{position:sticky;top:64px;padding:14px 16px;max-height:calc(100vh - 150px);overflow:auto}
+.labrail h3{margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.labrail input[type=range]{background:none;border:0;padding:0;margin:2px 0 12px;accent-color:var(--p);box-shadow:none}
+.railbtn,.railx{display:none}
+@media(max-width:900px){.labgrid{grid-template-columns:1fr}.labrail{position:fixed;top:0;bottom:0;right:0;width:min(330px,88vw);max-height:none;z-index:8;border-radius:26px 0 0 26px;transform:translateX(105%);transition:transform .45s var(--ease);background:rgba(30,14,60,.97)}.labrail.open{transform:none}.railbtn,.railx{display:inline-flex}}
 </style>
 </head>
 <body>
@@ -219,7 +237,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--p);box-s
   <div class="grid" id="grid"></div>
 </main>
 </div>
-<div id="lab" class="hide"></div><div id="toast"></div><div id="modal" class="hide"><div class="glass" id="mbody"></div></div>
+<div id="lab" class="hide"></div>
+<input type="file" id="fcam" accept="image/*" capture="user" hidden data-lp="1"><input type="file" id="fgal" accept="image/*" hidden data-lp="1"><div id="toast"></div><div id="modal" class="hide"><div class="glass" id="mbody"></div></div>
 
 <script>
 const KEY="kamir_db_v2",SK="kamir_session2";
@@ -263,7 +282,7 @@ function seed(){return{
  {id:7,n:"طلاء أظافر لامع",c:"nails",pr:4000,col:"#ff5fa2",img:""},{id:8,n:"عطر زهري 50 مل",c:"perf",pr:30000,col:"#d9a6ff",img:""},
  {id:9,n:"سيروم فيتامين سي",c:"skin",pr:22000,col:"#6ee7d8",img:""},{id:10,n:"مرطب يومي",c:"skin",pr:12000,col:"#a9f0e6",img:""}]};}
 let db;try{db=CLOUD?seed():(JSON.parse(localStorage.getItem(KEY))||seed())}catch(e){db=seed()}
-db.orders=db.orders||[];db.set.imgs=db.set.imgs||[];db.set.ui=Object.assign({},UID,db.set.ui||{});db.set.cn=db.set.cn||{};db.set.ci=db.set.ci||{};if(CLOUD){db.prods=[];db.orders=[];db.users=[]}
+db.orders=db.orders||[];db.set.imgs=db.set.imgs||[];db.set.faces=db.set.faces||[];db.set.ui=Object.assign({},UID,db.set.ui||{});db.set.cn=db.set.cn||{};db.set.ci=db.set.ci||{};if(CLOUD){db.prods=[];db.orders=[];db.users=[]}
 let save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert("المساحة امتلأت، قلّلي عدد الصور.")}};
 let me=null,cat="all",cart={},tab="p",ti,ti2;
 try{const q=JSON.parse(localStorage.getItem(SK)||"null");if(q&&q.exp>Date.now())me=db.users.find(u=>u.id==q.id)||null}catch(e){}
@@ -348,6 +367,8 @@ function admin(){
  <label>عبارات الواجهة (كل سطر عبارة)</label><textarea id="sp" rows="4">${esc(s.ph.join("\n"))}</textarea>
  <label>صور العرض بالواجهة (اختاري 3 صور من المعرض)</label><div class="sw2" style="grid-template-columns:repeat(3,1fr)">${[0,1,2].map(i=>`<div>${s.imgs[i]?`<img src="${esc(s.imgs[i])}" alt="" style="width:100%;aspect-ratio:200/260;object-fit:cover;border-radius:12px">`:`<div style="aspect-ratio:200/260;border-radius:12px;background:var(--gl);display:grid;place-items:center;color:var(--mu)">افتراضي</div>`}<input type="file" accept="image/*" data-mf="${i}">${s.imgs[i]?`<button class="btn sm ghost" data-a="clrm" data-i="${i}">إزالة</button>`:""}</div>`).join("")}</div>
  <label>رمز جديد للإدارة (اتركه فارغاً بدون تغيير)</label><input id="sa" type="password"><button class="btn" data-a="sets">حفظ</button>
+ <h3 style="margin-top:18px">وجوه جاهزة لتيست المكياج</h3><p style="color:var(--mu);margin:0 0 8px">ارفعي صور وجوه واضحة من الأمام وبإضاءة زينة (لازم عندچ حقوقها). الزبونة تجرب المكياج عليها. ممكن لحد 6 صور.</p>
+ <div class="sw2" style="grid-template-columns:repeat(3,1fr)">${[0,1,2,3,4,5].map(i=>`<div>${(s.faces||[])[i]?`<img src="${esc(s.faces[i])}" alt="" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px">`:`<div style="aspect-ratio:3/4;border-radius:12px;background:var(--gl);display:grid;place-items:center;color:var(--mu)">فارغ</div>`}<input type="file" accept="image/*" data-ff="${i}">${(s.faces||[])[i]?`<button class="btn sm ghost" data-a="clrf" data-i="${i}">إزالة</button>`:""}</div>`).join("")}</div>
  <h3 style="margin-top:18px">استرجاع</h3><p style="color:var(--mu);margin:0 0 8px">إذا اختفت منتجات أو تصميم كنتِ مسوّيتهم قبل الربط بالسيرفر.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" data-a="imp">استرجاع بيانات هذا الجهاز</button><button class="btn ghost" data-a="demo">ضيف منتجات تجريبية</button></div>`}
  modal(`${X}<h3>لوحة الإدارة</h3><div style="display:flex;gap:6px;margin:10px 0">${T("p","المنتجات")}${T("u","الزبائن")}${T("d","التصميم والحركة")}${T("o","الطلبات")}${T("s","الإعدادات")}</div>${b}`);$("#modal").classList.toggle("peek",tab=="d")}
 
@@ -402,7 +423,7 @@ const A={
  clrbg(){db.set.ui.bgImg="";save();theme();admin()},
  imp(){try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(!o||!o.prods||!o.prods.length){toast("ماكو بيانات قديمة بهذا الجهاز");return}
   let n=0;o.prods.forEach(p=>{if(!db.prods.some(x=>x.id==p.id)){db.prods.push(p);n++}});
-  if(o.set){["name","wa","p","s","ph","imgs","ui","cn","ci"].forEach(k=>{if(o.set[k]!=null)db.set[k]=o.set[k]});db.set.ui=Object.assign({},UID,db.set.ui)}
+  if(o.set){["name","wa","p","s","ph","imgs","faces","ui","cn","ci"].forEach(k=>{if(o.set[k]!=null)db.set[k]=o.set[k]});db.set.ui=Object.assign({},UID,db.set.ui)}
   save();theme();view();admin();toast("انرجع "+n+" منتج مع التصميم")}catch(e){toast("ما كدرنا نسترجع")}},
  demo(){let n=0;seed().prods.forEach(p=>{if(!db.prods.some(x=>x.id==p.id)){db.prods.push(p);n++}});save();view();admin();toast("انضافت "+n+" منتجات تجريبية")},
  clrc(t){delete db.set.ci[t.dataset.k];save();view();admin()},
@@ -419,15 +440,15 @@ const A={
   s.ph=$("#sp").value.split("\n").map(x=>x.trim()).filter(Boolean);
   const w=ad($("#sa").value);if(w.length>=6){if(CLOUD){try{await FB.updatePassword(au.currentUser,w);toast("تغيّر الرمز")}catch(x){toast("اطلعي وادخلي من جديد وجرّبي مرة ثانية")}}else{me.salt=rs();me.hash=await hp(w,me.salt)}}save();theme();view();admin()}
 };
-const ADM=["admin","atab","addp","delp","clrp","clrm","clrbg","clrc","rstd","sets","imp","demo","theme"],isA=()=>!!(me&&me.role=="admin");
+const ADM=["admin","atab","addp","delp","clrp","clrm","clrbg","clrc","rstd","sets","imp","demo","theme","clrf"],isA=()=>!!(me&&me.role=="admin");
 document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(t&&A[t.dataset.a]){if(ADM.includes(t.dataset.a)&&!isA())return;A[t.dataset.a](t)}else if(e.target.id=="modal")close()});
-document.addEventListener("change",async e=>{const d=e.target.dataset;if(!isA())return;
- if(d.pf||d.mf||d.bf||d.cf){const file=e.target.files[0];if(!file)return;const img=await readImg(file,d.bf?1280:720);if(!img)return;
-  if(d.pf){db.prods.find(p=>p.id==d.pf).img=img}else if(d.bf){db.set.ui.bgImg=img}else if(d.cf){db.set.ci[d.cf]=img}else{if($("#sn"))await A.sets();db.set.imgs[+d.mf]=img}save();theme();view();admin();return}
+document.addEventListener("change",async e=>{const d=e.target.dataset;if(d.lp){const f=e.target.files[0];e.target.value="";if(f){const src=await readImg(f,1000);if(src)labLoad(src,"me")}return}if(!isA())return;
+ if(d.pf||d.mf||d.bf||d.cf||d.ff!==undefined){const file=e.target.files[0];if(!file)return;const img=await readImg(file,d.bf?1280:d.ff!==undefined?900:720);if(!img)return;
+  if(d.pf){db.prods.find(p=>p.id==d.pf).img=img}else if(d.bf){db.set.ui.bgImg=img}else if(d.cf){db.set.ci[d.cf]=img}else if(d.ff!==undefined){if($("#sn"))await A.sets();db.set.faces[+d.ff]=img}else{if($("#sn"))await A.sets();db.set.imgs[+d.mf]=img}save();theme();view();admin();return}
  const f=d.f;if(!f)return;const p=db.prods.find(p=>p.id==e.target.dataset.id);
  if(p){p[f]=f=="pr"?+e.target.value:e.target.value;save();view()}});
 let sv;const later=()=>{clearTimeout(sv);sv=setTimeout(save,400)};
-document.addEventListener("input",e=>{const t=e.target,d=t.dataset;if(!isA())return;
+document.addEventListener("input",e=>{const t=e.target,d=t.dataset;if(d.ls){E[d.ls]=+t.value;if(labMode!="virt")renderPhoto();return}if(!isA())return;
  if(d.u){const k=d.u,v=d.n?+t.value:t.value;if(k=="p"||k=="s")db.set[k]=v;else db.set.ui[k]=v;theme();if(["ha","sp","ca"].includes(k))view();later()}
  else if(d.cn){const v=t.value.trim();if(v)db.set.cn[d.cn]=v;else delete db.set.cn[d.cn];view();later()}});
 document.addEventListener("keydown",e=>{if(e.key=="Escape")close();if(e.key=="Enter"&&e.target.tagName=="INPUT"){if(e.target.closest("#fIn"))A.login();else if(e.target.closest("#fUp"))A.signup()}});
@@ -488,31 +509,114 @@ ${zn("perf")?`<g fill="${zc("perf","#ffffff")}">${[[236,296,0],[252,276,.4],[226
 function handSVG(){const sk=SKIN[F.skin],nc=zc("nails",mixc(sk,"#ffd6d6",.5));
  const f=[[30,64],[62,78],[94,84],[126,70]].map(([x,h])=>`<rect x="${x}" y="${104-h}" width="26" height="${h+8}" rx="13" fill="${sk}"/><ellipse cx="${x+13}" cy="${104-h+15}" rx="9" ry="13" fill="${nc}"/><ellipse cx="${x+10}" cy="${104-h+9}" rx="2.4" ry="5" fill="#fff" opacity=".4"/>`).join("");
  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-26 0 216 130"><rect x="24" y="86" width="136" height="40" rx="20" fill="${sk}"/>${f}<g transform="rotate(-38 28 100)"><rect x="6" y="52" width="26" height="62" rx="13" fill="${sk}"/><ellipse cx="19" cy="66" rx="9" ry="13" fill="${nc}"/></g></svg>`}
-function labView(){const L=$("#lab"),sc=L.scrollTop;
+const cv=(w,h)=>{const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
+const LM={lipsOut:[61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146],lipsIn:[78,191,80,81,82,13,312,311,310,415,308,324,318,402,317,14,87,178,88,95],
+ eyeA:[33,246,161,160,159,158,157,173,133,155,154,153,145,144,163,7],eyeB:[362,398,384,385,386,387,388,466,263,249,390,373,374,380,381,382],
+ upA:[33,246,161,160,159,158,157,173,133],upB:[362,398,384,385,386,387,388,466,263],
+ browA:[70,63,105,66,107,55,65,52,53,46],browB:[336,296,334,293,300,285,295,282,283,276],
+ oval:[10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109]};
+let labMode="virt",labInit=0,E={int:85,smooth:25,light:0,cmp:0};const PH={pre:null,me:null};
+const rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`};
+const loadImg=src=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>j(new Error("img"));i.src=src});
+let FLP=null;
+function getFL(){if(FLP)return FLP;const B="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/";
+ FLP=import(B+"vision_bundle.mjs").then(async m=>{const f=await m.FilesetResolver.forVisionTasks(B+"wasm");return m.FaceLandmarker.createFromOptions(f,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task"},runningMode:"IMAGE",numFaces:1})});
+ FLP.catch(()=>{FLP=null});return FLP}
+async function labLoad(src,mode){labMode=mode;const S=PH[mode]={st:"load"};labView();
+ try{const img=await loadImg(src);if(PH[mode]!==S)return;S.img=img;S.w=img.naturalWidth||img.width;S.h=img.naturalHeight||img.height;S.st="det";labView();
+  const fl=await getFL();if(PH[mode]!==S)return;const r=fl.detect(img);
+  if(r&&r.faceLandmarks&&r.faceLandmarks[0]){S.lm=r.faceLandmarks[0];S.st="ok"}else S.st="noface"}
+ catch(e){if(PH[mode]===S){S.st="err";S.msg=String((e&&(e.message||e.code))||e)}}
+ if(PH[mode]===S&&labMode==mode)labView()}
+function blurC(c,r){if(r<1.6)return c;const s=Math.max(2,Math.round(r)),a=cv(c.width/s,c.height/s),ax=a.getContext("2d");ax.imageSmoothingQuality="high";ax.drawImage(c,0,0,a.width,a.height);const b=cv(c.width,c.height),bx=b.getContext("2d");bx.imageSmoothingQuality="high";bx.drawImage(a,0,0,b.width,b.height);return b}
+function put(x,c,mode,a){x.save();x.globalCompositeOperation=mode;x.globalAlpha=Math.max(0,Math.min(1,a));x.drawImage(c,0,0);x.restore()}
+function renderPhoto(){try{_rp()}catch(e){console.error(e)}}
+function _rp(){const S=PH[labMode],c=$("#pc");if(!c||!S||!S.img)return;
+ const W=S.w,H=S.h;c.width=W;c.height=H;const x=c.getContext("2d");x.drawImage(S.img,0,0,W,H);if(!S.lm||E.cmp)return;
+ const P=i=>({x:S.lm[i].x*W,y:S.lm[i].y*H}),L=a=>a.map(P),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),cen=a=>({x:a.reduce((t,p)=>t+p.x,0)/a.length,y:a.reduce((t,p)=>t+p.y,0)/a.length}),
+  grow=(a,f)=>{const m=cen(a);return a.map(p=>({x:m.x+(p.x-m.x)*f,y:m.y+(p.y-m.y)*f}))},nrm=(a,b)=>{const d=dist(a,b)||1;return{x:(b.x-a.x)/d,y:(b.y-a.y)/d}};
+ const fw=dist(P(234),P(454)),k=E.int/100;
+ const sm=(q,pts)=>{const n=pts.length;q.moveTo((pts[0].x+pts[n-1].x)/2,(pts[0].y+pts[n-1].y)/2);for(let i=0;i<n;i++){const a=pts[i],b=pts[(i+1)%n];q.quadraticCurveTo(a.x,a.y,(a.x+b.x)/2,(a.y+b.y)/2)}q.closePath()};
+ const mk=f=>{const c2=cv(W,H);f(c2.getContext("2d"));return c2};
+ const base=mk(q=>q.drawImage(S.img,0,0,W,H));
+ const bT=Math.min(...LM.browA.concat(LM.browB).map(i=>P(i).y)),ov=L(LM.oval).map(p=>({x:p.x,y:Math.max(p.y,bT-fw*.045)})),eA=L(LM.eyeA),eB=L(LM.eyeB),lo=L(LM.lipsOut),li=L(LM.lipsIn),bA=L(LM.browA),bB=L(LM.browB);
+ const holes=c2=>{const q=c2.getContext("2d");q.globalCompositeOperation="destination-out";q.fillStyle="#000";[grow(eA,1.2),grow(eB,1.2),grow(bA,1.15),grow(bB,1.15),lo].forEach(p=>{q.beginPath();sm(q,p);q.fill()});q.globalCompositeOperation="source-over";return c2};
+ const mask=()=>holes(blurC(mk(q=>{q.fillStyle="#000";q.beginPath();sm(q,ov);q.fill()}),fw*.012));
+ const ang=Math.atan2(P(263).y-P(33).y,P(263).x-P(33).x),up={x:Math.sin(ang),y:-Math.cos(ang)};
+ const eyes=[{pts:eA,o:L(LM.upA).reverse(),inner:P(133),outer:P(33)},{pts:eB,o:L(LM.upB),inner:P(362),outer:P(263)}].map(e=>Object.assign(e,{c:cen(e.pts),w:dist(P(33),P(133))*0+dist(e.inner,e.outer)}));
+ if(E.smooth>0){const ly=mk(q=>q.drawImage(blurC(base,fw*.016),0,0));const q=ly.getContext("2d");q.globalCompositeOperation="destination-in";q.drawImage(mask(),0,0);put(x,ly,"source-over",E.smooth/100*.7)}
+ if(E.light){const ly=mk(q=>{q.fillStyle=E.light>0?"#fff":"#000";q.fillRect(0,0,W,H)});const q=ly.getContext("2d");q.globalCompositeOperation="destination-in";q.drawImage(mask(),0,0);put(x,ly,E.light>0?"soft-light":"multiply",Math.abs(E.light)/50*.55)}
+ if(zn("foundation")){const ly=holes(blurC(mk(q=>{q.fillStyle=zc("foundation","#e3b99a");q.beginPath();sm(q,ov);q.fill()}),fw*.014));put(x,ly,"normal",.34*k);put(x,ly,"soft-light",.4*k)}
+ if(zn("blush")){const col=zc("blush","#ff7ab0"),ls=P(205),rs=P(425),lc={x:ls.x+(P(234).x-ls.x)*.2,y:ls.y-fw*.03},rc={x:rs.x+(P(454).x-rs.x)*.2,y:rs.y-fw*.03},r=fw*.15;
+  const ly=mk(q=>{[lc,rc].forEach(m=>{const g=q.createRadialGradient(m.x,m.y,0,m.x,m.y,r);g.addColorStop(0,rgba(col,.95));g.addColorStop(1,rgba(col,0));q.fillStyle=g;q.fillRect(m.x-r,m.y-r,r*2,r*2)})});put(x,ly,"multiply",.55*k);put(x,ly,"normal",.22*k)}
+ if(zn("shadow")){const col=zc("shadow","#b388ff");
+  const ly=mk(q=>{q.fillStyle=col;eyes.forEach(e=>{const h=e.w*.62,top=e.o.map((p,i)=>{const t=i/(e.o.length-1),f=.3+.7*Math.sin(Math.PI*t),d=nrm(e.c,p);return{x:p.x+d.x*h*f*.8+up.x*h*f*.25,y:p.y+d.y*h*f*.8+up.y*h*f*.25}});q.beginPath();sm(q,e.o.concat(top.slice().reverse()));q.fill()})});
+  const b=blurC(ly,fw*.012);put(x,b,"multiply",.5*k);put(x,b,"normal",.24*k)}
+ if(zn("liner")){const col=zc("liner","#1b0f14");
+  const ly=mk(q=>{q.strokeStyle=col;q.lineCap="round";q.lineJoin="round";eyes.forEach(e=>{const o=e.outer,dr=nrm(e.inner,o),wg={x:o.x+dr.x*e.w*.17+up.x*e.w*.1,y:o.y+dr.y*e.w*.17+up.y*e.w*.1};q.lineWidth=Math.max(1.6,e.w*.07);q.beginPath();e.o.forEach((p,i)=>i?q.lineTo(p.x,p.y):q.moveTo(p.x,p.y));q.lineTo(wg.x,wg.y);q.stroke()})});
+  put(x,blurC(ly,1.7),"normal",.92*k)}
+ if(zn("mascara")){const col=zc("mascara","#1b0f14");
+  const ly=mk(q=>{q.strokeStyle=col;q.lineCap="round";eyes.forEach(e=>{const od=nrm(e.inner,e.outer),n=e.o.length;q.lineWidth=Math.max(1.2,e.w*.03);q.beginPath();e.o.forEach((p,i)=>i?q.lineTo(p.x,p.y):q.moveTo(p.x,p.y));q.stroke();q.lineWidth=Math.max(1,e.w*.013);
+   for(let i=0;i<n-1;i++)for(let j=0;j<3;j++){const u=j/3,a=e.o[i],b=e.o[i+1],p={x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u},t=(i+u)/(n-1),d=nrm(e.c,p),len=e.w*(.13+.09*Math.sin(Math.PI*t)),dx=d.x+od.x*(t-.35)*.9,dy=d.y+od.y*(t-.35)*.9,m=Math.hypot(dx,dy)||1;q.beginPath();q.moveTo(p.x,p.y);q.quadraticCurveTo(p.x+dx/m*len*.6+od.x*len*.1,p.y+dy/m*len*.6+od.y*len*.1,p.x+dx/m*len,p.y+dy/m*len);q.stroke()}})});
+  put(x,blurC(ly,.9),"normal",.92*k)}
+ if(zn("lips")){const col=zc("lips","#c4506a"),gl=/ملمع|لمعة|gloss/i.test(zn("lips").n);
+  const ly=mk(q=>{q.fillStyle=col;q.beginPath();sm(q,lo);q.fill();q.globalCompositeOperation="destination-out";q.beginPath();sm(q,li);q.fill()});
+  const b=blurC(ly,fw*.004);put(x,b,"normal",.5*k);put(x,b,"multiply",.4*k);put(x,b,"soft-light",.35*k);
+  if(gl){const a=P(14),bt=P(17),lw=dist(P(61),P(291)),cx=(a.x+bt.x)/2,cy=(a.y+bt.y)/2;
+   const g=mk(q=>{q.save();q.translate(cx,cy);q.scale(1,.42);const r=q.createRadialGradient(0,0,0,0,0,lw*.2);r.addColorStop(0,"rgba(255,255,255,.95)");r.addColorStop(1,"rgba(255,255,255,0)");q.fillStyle=r;q.fillRect(-lw,-lw,lw*2,lw*2);q.restore()});
+   const q=g.getContext("2d");q.globalCompositeOperation="destination-in";q.drawImage(ly,0,0);put(x,g,"screen",.8*k)}}
+ if(zn("glow")){const ly=mk(q=>{[[P(205),1],[P(425),1],[P(6),.55],[P(10),.4]].forEach(a=>{const m=a[0],r=fw*.13*a[1],g=q.createRadialGradient(m.x,m.y-r*.2,0,m.x,m.y,r);g.addColorStop(0,"rgba(255,255,255,.9)");g.addColorStop(1,"rgba(255,255,255,0)");q.fillStyle=g;q.fillRect(m.x-r,m.y-r,r*2,r*2)})});put(x,ly,"soft-light",.9*k);put(x,ly,"screen",.16*k)}
+ if(zn("perf")){const col=zc("perf","#ffffff"),tp=P(10),ly=mk(q=>{q.fillStyle=col;[[.55,-.1,9],[.7,.1,6],[.62,.32,7],[.8,.28,5],[.5,.6,6],[.78,.55,5]].forEach(a=>{const cx=tp.x+fw*a[0],cy=tp.y+fw*a[1],r=fw*a[2]/100*2;q.beginPath();q.moveTo(cx,cy-r*1.6);q.lineTo(cx+r*.4,cy-r*.4);q.lineTo(cx+r*1.6,cy);q.lineTo(cx+r*.4,cy+r*.4);q.lineTo(cx,cy+r*1.6);q.lineTo(cx-r*.4,cy+r*.4);q.lineTo(cx-r*1.6,cy);q.lineTo(cx-r*.4,cy-r*.4);q.closePath();q.fill()})});put(x,blurC(ly,1.4),"screen",.95)}
+}
+async function shareCanvas(c,fn){const b=await new Promise(r=>c.toBlob(r,"image/png")),f=new File([b],fn,{type:"image/png"});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name=="AbortError")return}}
+ const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=fn;document.body.append(a);a.click();a.remove()}
+async function labSave(){try{let c;
+ if(labMode!="virt"){const S=PH[labMode];if(!S||!S.lm){toast("جيبي وجه أول");return}const src=$("#pc");c=cv(src.width,src.height);const q=c.getContext("2d");q.drawImage(src,0,0);q.fillStyle="rgba(255,255,255,.92)";q.shadowColor="rgba(0,0,0,.6)";q.shadowBlur=8;q.font=Math.round(src.width*.06)+'px "'+db.set.ui.nf+'",sans-serif';q.textAlign="center";q.fillText(db.set.name,src.width/2,src.height-src.width*.04)}
+ else{const img=await loadImg("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(faceSVG()));c=cv(900,1200);const q=c.getContext("2d");q.drawImage(img,0,0,900,1200);q.fillStyle="rgba(255,255,255,.92)";q.font='56px "'+db.set.ui.nf+'",sans-serif';q.textAlign="center";q.fillText(db.set.name,450,1150)}
+ await shareCanvas(c,"my-look.png")}catch(e){toast("ما كدرنا نحفظ الصورة")}}
+function labView(){const L=$("#lab"),sc=L.scrollTop,railOpen=!!L.querySelector(".labrail.open"),virt=labMode=="virt",S=PH[labMode],faces=(db.set.faces||[]).map((u,i)=>[u,i]).filter(a=>a[0]);
  const sw=(k,a)=>a.map((c,i)=>`<button class="sw ${F[k]==i?"on":""}" style="background:${c}" data-a="lf" data-k="${k}" data-i="${i}" aria-label="${k} ${i+1}"></button>`).join("");
  const ch=(k,o)=>Object.keys(o).map(v=>`<button class="chip ${F[k]==v?"on":""}" data-a="lf" data-k="${k}" data-v="${v}">${o[v]}</button>`).join("");
+ const modes=[["pre","وجوه جاهزة"],["me","صورتي"],["virt","رسمة"]].map(m=>`<button class="chip ${labMode==m[0]?"on":""}" data-a="lmode" data-m="${m[0]}">${m[1]}</button>`).join("");
  const tabs=CATS.map(c=>`<button class="chip ${labCat==c.k?"on":""}" data-a="lc" data-k="${c.k}">${esc(cl(c.k))}</button>`).join("");
  const list=db.prods.filter(p=>p.c==labCat).map(p=>{const z=zone(p),on=z&&look[z]==p.id;return`<button class="prod ${on?"on":""}" data-a="lt" data-id="${p.id}"><i style="background:${esc(p.col||"#ff5fa2")}"></i><span>${esc(p.n)}</span><small>${fmt(p.pr)}</small></button>`}).join("")||'<p style="color:var(--mu)">ماكو منتجات بهذا القسم هسه.</p>';
- L.innerHTML=`<div class="labtop"><button class="btn sm ghost" data-a="labx">رجوع</button><b style="font-family:var(--hf,'Reem Kufi');font-size:1.3rem">تيست المكياج ✨</b><button class="btn sm" data-a="lr">🎲 وجه عشوائي</button></div>
-<div class="labstage"><div class="facebox" id="fb">${faceSVG()}</div><div><div class="handbox">${handSVG()}</div><p class="hint">اختاري منتج من تحت وشوفيه على الوجه واليد.</p></div></div>
-<div class="labpanel glass"><label>لون البشرة</label><div class="sws">${sw("skin",SKIN)}</div><label>لون الشعر</label><div class="sws">${sw("hair",HAIR)}</div><label>لون العيون</label><div class="sws">${sw("eye",EYE)}</div><label>شكل الوجه</label><div class="chips">${ch("shape",SHN)}</div><label>الشعر</label><div class="chips">${ch("style",STY)}</div></div>
-<h3 class="sec">جرّبي المنتجات</h3><div class="chips tabs2">${tabs}</div><div class="prods">${list}</div>
-<div class="labbar glass"><button class="btn ghost" data-a="lx">امسحي المكياج</button><button class="btn ghost" data-a="lsave">حفظ الصورة</button><button class="btn" data-a="lcart">ضيفي للسلة (${Object.keys(look).length})</button></div>`;L.scrollTop=sc}
-async function labSave(){try{const img=new Image();await new Promise((r,j)=>{img.onload=r;img.onerror=j;img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(faceSVG())});
- const c=document.createElement("canvas");c.width=900;c.height=1200;const x=c.getContext("2d");x.drawImage(img,0,0,900,1200);x.fillStyle="rgba(255,255,255,.92)";x.font='56px "'+db.set.ui.nf+'",sans-serif';x.textAlign="center";x.fillText(db.set.name,450,1150);
- const b=await new Promise(r=>c.toBlob(r,"image/png")),fn="my-look.png",f=new File([b],fn,{type:"image/png"});
- if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name=="AbortError")return}}
- const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=fn;document.body.append(a);a.click();a.remove()}catch(e){toast("ما كدرنا نحفظ الصورة")}}
+ const msg={load:"لحظة...",det:"نحلل ملامح الوجه... (أول مرة ياخذ شوية لأنه يحمّل أداة التعرف)",noface:"ما لكينا وجه واضح بالصورة. جرّبي صورة من الأمام وبإضاءة زينة.",err:"ما كدرنا نشغّل أداة التعرف على الوجه. تأكدي من الانترنت وجرّبي مرة ثانية."};
+ let stage="";
+ if(virt)stage=`<div class="stagebox"><div class="facebox" id="fb">${faceSVG()}</div></div><div class="actrow"><button class="btn sm" data-a="lr">🎲 وجه عشوائي</button></div><div style="max-width:260px;margin:0 auto"><div class="handbox">${handSVG()}</div></div>`;
+ else if(!S||(labMode=="pre"&&!faces.length&&!S.img)){stage=labMode=="pre"?`<div class="empty2"><b>ماكو وجوه جاهزة بعد</b><span style="color:var(--mu)">الإدارة لسه ما ضافت صور. جرّبي "صورتي" وصوّري وجهچ.</span><button class="btn" data-a="lmode" data-m="me">صورتي</button></div>`
+  :`<div class="empty2"><b>جرّبي المكياج على وجهچ الحقيقي</b><span style="color:var(--mu)">صوّري وجهچ من الأمام وبإضاءة زينة. الصورة تنعالج على جهازچ بس وما تنرفع لأي مكان.</span><div class="actrow"><button class="btn" data-a="lcam">📷 صوّري وجهچ</button><button class="btn ghost" data-a="lgal">🖼 من المعرض</button></div></div>`}
+ else stage=`<div class="stagebox"><div class="pstage"><canvas id="pc"></canvas>${S.st&&S.st!="ok"?`<div class="stat">${S.st=="load"||S.st=="det"?'<div class="spin"></div>':""}<span>${msg[S.st]||""}${S.st=="err"&&S.msg?'<br><small style="color:var(--mu);direction:ltr;display:block">'+esc(S.msg)+'</small>':""}</span></div>`:""}</div></div>
+  <div class="actrow">${labMode=="pre"?'<button class="btn sm" data-a="lr">🎲 وجه عشوائي</button>':'<button class="btn sm" data-a="lcam">📷 صوّري</button><button class="btn sm ghost" data-a="lgal">🖼 المعرض</button>'}${S.lm?`<button class="btn sm ghost" data-a="lcmp">${E.cmp?"شوفي المكياج":"قبل / بعد"}</button>`:""}</div>`
+  +(labMode=="pre"?`<div class="fths">${faces.map(a=>`<button class="fth ${PH.pre&&PH.pre.i==a[1]?"on":""}" data-a="lmodel" data-i="${a[1]}"><img src="${esc(a[0])}" alt=""></button>`).join("")}</div>`:"");
+ const rail=virt?`<label>لون البشرة</label><div class="sws">${sw("skin",SKIN)}</div><label>لون الشعر</label><div class="sws">${sw("hair",HAIR)}</div><label>لون العيون</label><div class="sws">${sw("eye",EYE)}</div><label>شكل الوجه</label><div class="chips">${ch("shape",SHN)}</div><label>الشعر</label><div class="chips">${ch("style",STY)}</div>`
+  :`<label>شدة المكياج</label><input type="range" min="0" max="100" value="${E.int}" data-ls="int"><label>تنعيم البشرة</label><input type="range" min="0" max="100" value="${E.smooth}" data-ls="smooth"><label>الإضاءة (غامق ← فاتح)</label><input type="range" min="-50" max="50" value="${E.light}" data-ls="light"><button class="btn sm ghost" data-a="lrs">إعادة الضبط</button><p class="hint">كل تعديل يبين مباشرة على الوجه.</p>`;
+ L.innerHTML=`<div class="labtop"><button class="btn sm ghost" data-a="labx">رجوع</button><b style="font-family:var(--hf,'Reem Kufi');font-size:1.3rem">تيست المكياج ✨</b><button class="btn sm railbtn" data-a="lrail">🎚 تعديل الوجه</button></div>
+<div class="labgrid"><div class="labmain"><div class="modes">${modes}</div>${stage}
+<h3 class="sec" style="margin-top:20px">جرّبي المنتجات</h3><div class="chips tabs2">${tabs}</div><div class="prods">${list}</div></div>
+<aside class="labrail glass${railOpen?" open":""}"><h3>🎚 شريط تعديل الوجه<button class="btn sm ghost railx" data-a="lrail">إغلاق</button></h3>${rail}<button class="btn sm ghost" style="margin-top:10px" data-a="lx">امسحي المكياج</button></aside></div>
+<div class="labbar glass"><button class="btn ghost" data-a="lsave">حفظ الصورة</button><button class="btn" data-a="lcart">ضيفي للسلة (${Object.keys(look).length})</button></div>`;
+ L.scrollTop=sc;if(!virt)renderPhoto()}
 Object.assign(A,{
- lab(){const L=$("#lab");L.classList.remove("hide");L.classList.remove("in");void L.offsetWidth;L.classList.add("in");labView()},
+ lab(){const L=$("#lab");L.classList.remove("hide");L.classList.remove("in");void L.offsetWidth;L.classList.add("in");
+  if(!labInit){labInit=1;const f=(db.set.faces||[]).map((u,i)=>u?i:-1).filter(i=>i>=0);if(f.length){labMode="pre";labView();A.lr();return}}
+  labView()},
  labx(){$("#lab").classList.add("hide")},
  lf(t){const d=t.dataset;F[d.k]=d.v!==undefined?d.v:+d.i;try{localStorage.setItem("kamir_face",JSON.stringify(F))}catch(e){}labView()},
- lr(){F={skin:rnd(SKIN.length),hair:rnd(HAIR.length),eye:rnd(EYE.length),shape:pick(Object.keys(SHAPES)),style:pick(Object.keys(STY))};try{localStorage.setItem("kamir_face",JSON.stringify(F))}catch(e){}labView();const b=$("#fb");b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")},
+ lr(){if(labMode=="pre"){const f=(db.set.faces||[]).map((u,i)=>u?i:-1).filter(i=>i>=0);if(!f.length)return labView();const cur=PH.pre&&PH.pre.i,o=f.filter(i=>i!==cur),i=pick(o.length?o:f);A.lmodel({dataset:{i}});return}
+  F={skin:rnd(SKIN.length),hair:rnd(HAIR.length),eye:rnd(EYE.length),shape:pick(Object.keys(SHAPES)),style:pick(Object.keys(STY))};try{localStorage.setItem("kamir_face",JSON.stringify(F))}catch(e){}labView();const b=$("#fb");if(b){b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}},
+ lmodel(t){const i=+t.dataset.i,u=(db.set.faces||[])[i];if(!u)return;labLoad(u,"pre").then(()=>{});PH.pre.i=i;labView()},
+ lmode(t){labMode=t.dataset.m;if(labMode=="pre"&&!PH.pre)A.lr();else labView()},
+ lcam(){$("#fcam").click()},lgal(){$("#fgal").click()},
+ lcmp(){E.cmp=E.cmp?0:1;labView()},
+ lrs(){E.int=85;E.smooth=25;E.light=0;E.cmp=0;labView()},
+ lrail(){const r=$(".labrail");if(r)r.classList.toggle("open")},
  lc(t){labCat=t.dataset.k;labView()},
  lt(t){const p=db.prods.find(x=>x.id==t.dataset.id),z=p&&zone(p);if(!z){toast("هذا المنتج ما ينجرّب على الوجه");return}if(look[z]==p.id)delete look[z];else look[z]=p.id;labView()},
  lx(){look={};labView()},
  lsave(){labSave()},
  lcart(){let n=0;Object.values(look).forEach(id=>{cart[id]=(cart[id]||0)+1;n++});cartN();toast(n?"انضافت "+n+" منتجات للسلة 🛍️":"جرّبي منتج أول")},
+ clrf(t){db.set.faces[+t.dataset.i]="";save();admin()},
  theme(t){const q=PRESETS[+t.dataset.i];if(!q)return;db.set.p=q.p;db.set.s=q.s;Object.assign(db.set.ui,{m:q.m,bg:q.bg,tx:q.tx});save();theme();view();admin()},
  myid(){modal(`${X}<h3>تفعيل الإدارة</h3><p>هذا رمز حسابچ (UID):</p><input readonly value="${esc(me.uid||"")}" onclick="this.select()"><p style="color:var(--mu)">إذا هذا حساب الإدارة: افتحي Firebase ← Firestore Database ← Data ← collection باسم <b>admins</b> ← Document ID = هذا الرمز ← حقل <b>ok</b> نوعه boolean وقيمته true. بعدها اطلعي وادخلي من جديد.</p>`)}
 });
@@ -522,7 +626,7 @@ let FB=null,au=null,fs=null,unsubs=[],lastP={},lastM={},lastS="",media={},busy=0
 const first={s:1,p:1,m:1};
 const em=id=>nd(id).toLowerCase().replace(/[^a-z0-9._-]/g,"")+"@kamir-shop.app";
 const dref=(...a)=>FB.doc(fs,...a);
-function mergeMedia(){db.set.imgs=[0,1,2].map(i=>media["hero"+i]||"");db.set.ui.bgImg=media.bg||"";db.set.ci={};CATS.forEach(c=>{if(media["ci_"+c.k])db.set.ci[c.k]=media["ci_"+c.k]})}
+function mergeMedia(){db.set.imgs=[0,1,2].map(i=>media["hero"+i]||"");db.set.faces=[0,1,2,3,4,5].map(i=>media["face"+i]||"");db.set.ui.bgImg=media.bg||"";db.set.ci={};CATS.forEach(c=>{if(media["ci_"+c.k])db.set.ci[c.k]=media["ci_"+c.k]})}
 const paint=()=>{theme();if(booted)view()};
 function ready(){booted=1;$("#boot").classList.add("hide");theme();view()}
 async function loadMe(u){
@@ -536,7 +640,7 @@ async function loadMe(u){
  ready()}
 async function doSave(){if(!isA())return;if(first.s||first.p||first.m){toast("لحظة، البيانات لسه تتحمّل. جرّبي بعد ثواني");return}
  try{const st=JSON.parse(JSON.stringify(db.set)),m={};
-  (st.imgs||[]).forEach((v,i)=>{if(v)m["hero"+i]=v});st.imgs=[];if(st.ui.bgImg)m.bg=st.ui.bgImg;st.ui.bgImg="";
+  (st.imgs||[]).forEach((v,i)=>{if(v)m["hero"+i]=v});st.imgs=[];(st.faces||[]).forEach((v,i)=>{if(v)m["face"+i]=v});st.faces=[];if(st.ui.bgImg)m.bg=st.ui.bgImg;st.ui.bgImg="";
   Object.keys(st.ci||{}).forEach(k=>{if(st.ci[k])m["ci_"+k]=st.ci[k]});st.ci={};
   const js=JSON.stringify(st);if(js!=lastS){await FB.setDoc(dref("settings","main"),st);lastS=js}
   for(const k in m)if(m[k]!==lastM[k]){await FB.setDoc(dref("media",k),{d:m[k]});lastM[k]=m[k]}
